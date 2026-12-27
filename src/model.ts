@@ -3,6 +3,7 @@ export interface Prefs {
   language: Language;
   theme: "system" | "light" | "dark";
   notifications: boolean;
+  sync_region: boolean;
   autostart: boolean;
   shortcut: string;
 }
@@ -60,6 +61,22 @@ export function message(code: string, ru: boolean) {
       "Shortcut unavailable or invalid",
     ],
     save: ["Не удалось сохранить настройки", "Cannot save settings"],
+    region_write: [
+      "Пояс установлен. Windows отклонила смену региона. Выберите город ещё раз.",
+      "Time zone set. Windows declined the region change. Select the city again.",
+    ],
+    region_read: [
+      "Пояс установлен. Не удалось проверить регион Windows. Выберите город ещё раз.",
+      "Time zone set. Could not verify the Windows region. Select the city again.",
+    ],
+    region_mismatch: [
+      "Пояс установлен. В Windows остался другой регион. Выберите город ещё раз.",
+      "Time zone set. Windows reports a different region. Select the city again.",
+    ],
+    region_unsupported: [
+      "Пояс установлен. Windows не поддерживает регион этого города.",
+      "Time zone set. Windows does not support this city’s region.",
+    ],
     unknown: ["Пояс недоступен", "Time zone unavailable"],
     autostart: [
       "Не удалось изменить автозапуск",

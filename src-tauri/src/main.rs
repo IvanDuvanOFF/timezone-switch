@@ -3,6 +3,8 @@
 mod loader;
 mod menu;
 mod position;
+mod preferences;
+mod region;
 mod state;
 mod zones;
 use state::Store;
@@ -46,16 +48,18 @@ async fn apply_city(app: AppHandle, id: String) -> Result<(), &'static str> {
     let handle = app.clone();
     let outcome = tauri::async_runtime::spawn_blocking(move || {
         let store = handle.state::<Store>();
-        let city = zones::apply(store.os.as_ref(), &id)?;
+        let sync = store.data.lock().map_err(|_| "save")?.prefs.sync_region;
+        let applied = region::apply(store.os.as_ref(), store.region.as_ref(), &id, sync)?;
         let mut data = store.data.lock().map_err(|_| "save")?;
-        data.recent.retain(|v| v != &id);
-        data.recent.insert(0, id);
-        data.recent.truncate(6);
-        store.save(&data)?;
-        Ok::<_, &'static str>((city, data.prefs.clone()))
+        data.remember(id);
+        let saved = store.save(&data);
+        applied.region?;
+        saved?;
+        Ok::<_, &'static str>((applied.city, data.prefs.clone()))
     })
     .await
     .unwrap_or(Err("write"));
+    menu::refresh(&app);
     store.pending.store(false, SeqCst);
     let (city, prefs) = outcome?;
     menu::hide(app.clone());

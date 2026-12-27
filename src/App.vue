@@ -11,6 +11,7 @@ const {
   settings,
   query,
   selectedId,
+  activeId,
   searching,
   cities,
   loading,
@@ -49,6 +50,7 @@ const {
         :total
         @page-change="requestPage"
         :selected-id
+        :active-id
         :searching
         :favorites
         :ru

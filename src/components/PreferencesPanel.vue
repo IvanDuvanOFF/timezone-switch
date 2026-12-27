@@ -48,6 +48,19 @@ function change(key: keyof Prefs, event: Event) {
           :checked="prefs.notifications"
           @change="change('notifications', $event)"
       /></label>
+      <label class="option gap-3">
+        <span>{{
+          ru
+            ? "Менять регион Windows вместе с городом"
+            : "Change the Windows region with the city"
+        }}</span>
+        <input
+          type="checkbox"
+          class="shrink-0"
+          :checked="prefs.sync_region"
+          @change="change('sync_region', $event)"
+        />
+      </label>
       <label class="option"
         >{{ ru ? "Тема" : "Theme"
         }}<select :value="prefs.theme" @change="change('theme', $event)">

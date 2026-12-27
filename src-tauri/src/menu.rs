@@ -1,7 +1,4 @@
-use crate::{
-    state::{Data, Store},
-    zones,
-};
+use crate::{preferences::Data, state::Store};
 use std::sync::atomic::Ordering::SeqCst;
 use tauri::{
     menu::{Menu, MenuItem, PredefinedMenuItem},
@@ -11,22 +8,26 @@ use tauri::{
 fn build(app: &AppHandle, data: &Data) -> tauri::Result<Menu<tauri::Wry>> {
     let menu = Menu::new(app)?;
     let ru = data.prefs.language == "ru";
-    for id in &data.favorites {
-        if let Ok(city) = zones::city(id) {
-            menu.append(&MenuItem::with_id(
-                app,
-                format!("city:{id}"),
-                if ru {
-                    format!("{} · {}", city.ru, city.country_ru)
-                } else {
-                    format!("{} · {}", city.en, city.country)
-                },
-                true,
-                None::<&str>,
-            )?)?;
+    let active = app
+        .state::<Store>()
+        .os
+        .snapshot()
+        .ok()
+        .and_then(|view| view.active(&data.recent));
+    let entries = data.tray_entries(active);
+    for (index, (city, label, separate)) in entries.iter().enumerate() {
+        if *separate && index > 0 {
+            menu.append(&PredefinedMenuItem::separator(app)?)?;
         }
+        menu.append(&MenuItem::with_id(
+            app,
+            format!("city:{}", city.id),
+            label,
+            true,
+            None::<&str>,
+        )?)?;
     }
-    if !data.favorites.is_empty() {
+    if !entries.is_empty() {
         menu.append(&PredefinedMenuItem::separator(app)?)?;
     }
     for (id, label) in [
@@ -40,6 +41,13 @@ fn build(app: &AppHandle, data: &Data) -> tauri::Result<Menu<tauri::Wry>> {
 pub fn update(app: &AppHandle, data: &Data) {
     if let (Some(tray), Ok(menu)) = (app.tray_by_id("tray"), build(app, data)) {
         let _ = tray.set_menu(Some(menu));
+    }
+}
+pub fn refresh(app: &AppHandle) {
+    let store = app.state::<Store>();
+    let data = store.data.lock().ok().map(|d| d.clone());
+    if let Some(data) = data {
+        update(app, &data)
     }
 }
 pub fn setup(app: &AppHandle) -> tauri::Result<()> {
@@ -58,6 +66,16 @@ pub fn setup(app: &AppHandle) -> tauri::Result<()> {
             }
         })
         .on_tray_icon_event(|tray, event| {
+            if matches!(
+                event,
+                TrayIconEvent::Click {
+                    button: MouseButton::Right,
+                    button_state: MouseButtonState::Down,
+                    ..
+                }
+            ) {
+                refresh(tray.app_handle());
+            }
             if matches!(
                 event,
                 TrayIconEvent::Click {

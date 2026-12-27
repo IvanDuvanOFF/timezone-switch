@@ -17,6 +17,8 @@ pub struct City {
     pub country: &'static str,
     pub country_ru: &'static str,
     #[serde(skip)]
+    pub code: &'static str,
+    #[serde(skip)]
     aliases: &'static str,
 }
 struct Catalog {
@@ -42,6 +44,7 @@ static CATALOG: LazyLock<Catalog> = LazyLock::new(|| {
                 zone: field(),
                 country: field(),
                 country_ru: field(),
+                code: field(),
                 aliases: "",
             };
             let _population = field(); // The generator sorts by decreasing population.
@@ -117,6 +120,13 @@ impl Snapshot {
         }
         self.clocks.contains_key(c.zone).then_some(c)
     }
+    pub fn active(&self, recent: &[String]) -> Option<City> {
+        recent
+            .first()
+            .and_then(|id| city(id).ok())
+            .and_then(|c| self.resolve(c))
+            .filter(|c| c.zone == self.current.zone)
+    }
     pub fn search(&self, query: &str, ids: &[String], recent: &[String], page: usize) -> Results {
         let q = query
             .trim()
@@ -124,11 +134,7 @@ impl Snapshot {
             .replace('ё', "е")
             .replace('−', "-");
         let mut grouped: [Vec<City>; 3] = Default::default();
-        let last = recent
-            .first()
-            .and_then(|id| city(id).ok())
-            .and_then(|c| self.resolve(c))
-            .filter(|c| c.zone == self.current.zone);
+        let last = self.active(recent);
         if q.is_empty() {
             for id in ids.iter().chain(recent) {
                 if let Some(c) = city(id).ok().and_then(|c| self.resolve(c)) {

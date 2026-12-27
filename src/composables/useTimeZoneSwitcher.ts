@@ -16,6 +16,7 @@ export function useTimeZoneSwitcher() {
       language: "ru",
       theme: "system",
       notifications: true,
+      sync_region: true,
       autostart: false,
       shortcut: "Alt+Shift+T",
     },
@@ -228,6 +229,7 @@ export function useTimeZoneSwitcher() {
     update,
     open,
     favorites: computed(() => data.value.favorites),
+    activeId: computed(() => snapshot.value?.last?.id),
     exit: () => invoke("exit"),
   };
 }

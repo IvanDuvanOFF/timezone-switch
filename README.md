@@ -15,7 +15,13 @@ To remove the installed build, use Windows installed apps or its uninstaller. Pr
 
 ## Use
 
-Left-click the tray icon or press `Alt+Shift+T` to open the switcher. Type a city such as `Vilnius`, or enter `+2` or `+05:30` to list cities with that offset right now. Select a city with a click or use the arrow keys and `Enter`. Windows immediately switches to that city’s time zone, including its daylight saving rules. Press `Esc` to dismiss the panel. Use the tray menu for favorites, settings and exit. Settings include language, theme, notifications, autostart and shortcut. Windows permissions or automatic time-zone management can prevent or override a change.
+Left-click the tray icon or press `Alt+Shift+T` to open the switcher. Type a city such as `Vilnius`, or enter `+2` or `+05:30` to list cities with that offset right now. Select a city with a click or use the arrow keys and `Enter` to apply its Windows time zone, including daylight saving rules. Press `Esc` to dismiss the panel. Use the tray menu for favorites, settings and exit. Windows permissions or automatic time-zone management can prevent or override a change.
+
+Settings also include language, theme, notifications, autostart and shortcut. The last selected city is highlighted in color while its Windows zone remains current. Other cities with the same Windows zone show a check mark, even across countries. Equal UTC offsets alone do not qualify. The tray menu shows a dot on the right of the active city. An active city outside favorites appears separately without being added to favorites. Without a valid current city, no city is highlighted and no dot appears, although same-zone check marks remain.
+
+By default, choosing a city also synchronizes the current user's Windows country or region with that city. This applies to new preferences and older preferences without the setting. Disable **Change the Windows region with the city** (Russian: **Менять регион Windows вместе с городом**) in settings to opt out. Region changes happen only when a city is selected, including a repeat selection. For example, selecting Narva and then Helsinki changes the region from Estonia to Finland even though they share a Windows time zone. Language, locale, formats and keyboard are unchanged.
+
+If the time zone succeeds but the region cannot be changed or verified, the app reports the partial result and keeps the selected zone. Select the city again to retry. Some regions may be unsupported by Windows. If the zone change fails, the region is not changed.
 
 ## Build from source
 

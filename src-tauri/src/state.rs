@@ -1,5 +1,5 @@
+use crate::preferences::{Data, Prefs};
 use crate::{menu, zones};
-use serde::{Deserialize, Serialize};
 use std::{
     fs,
     path::PathBuf,
@@ -9,43 +9,10 @@ use tauri::{AppHandle, Manager, State};
 use tauri_plugin_autostart::ManagerExt;
 use tauri_plugin_global_shortcut::GlobalShortcutExt;
 
-#[derive(Clone, Deserialize, Serialize)]
-pub struct Prefs {
-    pub language: String,
-    pub shortcut: String,
-    pub theme: String,
-    pub autostart: bool,
-    pub notifications: bool,
-}
-#[derive(Clone, Deserialize, Serialize)]
-pub struct Data {
-    pub prefs: Prefs,
-    pub favorites: Vec<String>,
-    pub recent: Vec<String>,
-    #[serde(default, skip_deserializing)]
-    pub warning: String,
-}
-impl Default for Data {
-    fn default() -> Self {
-        Self {
-            prefs: Prefs {
-                language: "ru".into(),
-                shortcut: "Alt+Shift+T".into(),
-                theme: "system".into(),
-                autostart: false,
-                notifications: true,
-            },
-            favorites: ["Moscow", "Novosibirsk", "London", "New York", "Tokyo"]
-                .map(String::from)
-                .to_vec(),
-            recent: vec![],
-            warning: String::new(),
-        }
-    }
-}
 pub struct Store {
     pub data: Mutex<Data>,
     pub os: Box<dyn zones::SystemZone>,
+    pub region: Box<dyn crate::region::UserRegion>,
     pub pending: AtomicBool,
     pub page: Mutex<Option<(String, Option<crate::position::Point>)>>,
     pub ready: AtomicBool,
@@ -63,16 +30,18 @@ impl Store {
             .and_then(|b| serde_json::from_slice(&b).ok())
             .unwrap_or_default();
         data.prefs.autostart = app.autolaunch().is_enabled().unwrap_or(false);
-        if app
-            .global_shortcut()
-            .register(data.prefs.shortcut.as_str())
-            .is_err()
+        if !crate::smoke()
+            && app
+                .global_shortcut()
+                .register(data.prefs.shortcut.as_str())
+                .is_err()
         {
             data.warning = "shortcut".into()
         }
         Ok(Self {
             data: Mutex::new(data),
             os: Box::new(zones::Windows),
+            region: Box::new(crate::region::WindowsRegion),
             pending: false.into(),
             page: Mutex::new(None),
             ready: false.into(),

@@ -79,7 +79,10 @@ for row in sorted(rows, key=lambda r: (-int(r[14]), int(r[0]))):
     for lang in sorted(local_languages[gid] | {"ru", "en"}):
         variants += [v[-1] for v in names.get((gid, lang), [])]
     aliases = "|".join(dict.fromkeys(v.lower().replace("ё", "е") for v in variants if v))
-    values = [key, en, ru, zone, country_en, country_ru, row[14], aliases]
+    code = row[8]
+    if code not in country or len(code) != 2 or not code.isascii() or not code.isalpha() or not code.isupper():
+        raise ValueError(f"Unknown GeoNames country {code!r} for {gid}")
+    values = [key, en, ru, zone, country_en, country_ru, code, row[14], aliases]
     assert all("\t" not in v and "\n" not in v for v in values)
     lines.append("\t".join(values))
 assert len(legacy) == 95 and all(any(line.startswith(v[0] + "\t") for line in lines) for v in legacy.values())

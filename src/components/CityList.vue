@@ -8,6 +8,7 @@ const props = defineProps<{
   total: number;
   loading: boolean;
   selectedId: string;
+  activeId?: string;
   searching: boolean;
   favorites: string[];
   ru: boolean;
@@ -49,7 +50,7 @@ function title(i: number) {
         class="row"
         :class="{
           selected: city.id === selectedId,
-          active: current?.zone === city.zone,
+          active: activeId === city.id,
         }"
       >
         <button
@@ -80,7 +81,7 @@ function title(i: number) {
             ></span
           >
           <Check
-            v-if="current?.zone === city.zone"
+            v-if="current?.zone === city.zone && activeId !== city.id"
             :size="14"
             class="shrink-0"
           />
