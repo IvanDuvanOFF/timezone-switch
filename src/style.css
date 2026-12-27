@@ -1,0 +1,135 @@
+@import "tailwindcss";
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+@theme inline {
+  --color-input: var(--line);
+  --color-muted-foreground: var(--muted);
+  --color-accent: var(--hover);
+  --color-accent-foreground: var(--ink);
+  --color-ring: var(--blue);
+  --color-primary: var(--ink);
+  --color-primary-foreground: var(--surface);
+  --color-destructive: var(--error);
+  --color-card: var(--surface);
+}
+:root {
+  color-scheme: light dark;
+  --surface: light-dark(#fff, #18181b);
+  --line: light-dark(#e4e4e7, #38383e);
+  --muted: light-dark(#62626c, #aaaab3);
+  --ink: light-dark(#18181b, #fafafa);
+  --hover: light-dark(#f4f4f5, #27272a);
+  --blue: light-dark(#1d4ed8, #93c5fd);
+  --tint: light-dark(#eff6ff, #1c2a43);
+  --error: light-dark(#b91c1c, #fca5a5);
+  font:
+    15px/1.45 "Segoe UI Variable",
+    "Segoe UI",
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  user-select: none;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+* {
+  border-color: var(--line);
+  scrollbar-width: thin;
+}
+main {
+  font-size: 14px;
+  background: var(--surface);
+  height: 100dvh;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+button,
+select {
+  cursor: pointer;
+}
+button:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: -2px;
+  border-radius: 6px;
+}
+.globe {
+  background: var(--tint);
+  color: var(--blue);
+  padding: 8px;
+  border-radius: 50%;
+}
+.muted,
+footer,
+.star {
+  color: var(--muted);
+}
+.caption {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.045em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding: 10px 7px 4px;
+}
+.row {
+  display: flex;
+  align-items: center;
+  border-radius: 8px;
+  min-height: 39px;
+}
+.row:hover {
+  background: var(--hover);
+}
+.row.selected {
+  background: var(--tint);
+}
+.active,
+.active .muted {
+  color: var(--blue);
+}
+[aria-pressed="true"] .star {
+  color: light-dark(#c17a08, #fbbf24);
+  fill: currentColor;
+}
+.option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+  min-height: 51px;
+}
+select {
+  background: var(--hover);
+  padding: 5px 9px;
+  border-radius: 6px;
+}
+input[type="checkbox"] {
+  appearance: none;
+  width: 32px;
+  height: 19px;
+  border-radius: 12px;
+  background: var(--muted);
+  padding: 3px;
+  cursor: pointer;
+}
+input[type="checkbox"]::before {
+  content: "";
+  display: block;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: white;
+}
+input[type="checkbox"]:checked {
+  background: #2563eb;
+}
+input[type="checkbox"]:checked::before {
+  transform: translateX(13px);
+}

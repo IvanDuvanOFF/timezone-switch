@@ -1,0 +1,100 @@
+name: Windows CI
+
+on:
+  pull_request:
+    branches: [master]
+  workflow_call:
+    outputs:
+      version:
+        description: Windows release version
+        value: ${{ jobs.build.outputs.version }}
+      artifact:
+        description: Verified Windows artifact ID
+        value: ${{ jobs.build.outputs.artifact }}
+      portable:
+        description: Portable executable SHA-256
+        value: ${{ jobs.build.outputs.portable }}
+      setup:
+        description: Installer SHA-256
+        value: ${{ jobs.build.outputs.setup }}
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2025
+    timeout-minutes: 45
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      artifact: ${{ steps.upload.outputs.artifact-id }}
+      portable: ${{ steps.hashes.outputs.portable }}
+      setup: ${{ steps.hashes.outputs.setup }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - uses: msys2/setup-msys2@44f5200f40cc9c28b5d3fdc83540783f92d61f5e # v2.35.0
+        id: msys
+        with:
+          msystem: UCRT64
+          update: true
+          cache: false
+          install: mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-binutils
+      - name: Configure MinGW and Rust GNU x64
+        env:
+          MSYS_ROOT: ${{ steps.msys.outputs.msys2-location }}
+        run: |
+          Join-Path $env:MSYS_ROOT 'ucrt64/bin' >> $env:GITHUB_PATH
+          rustup toolchain install stable-x86_64-pc-windows-gnu --profile minimal
+      - name: Resolve release version
+        id: version
+        run: |
+          . ./scripts/version.ps1
+          $version = Get-ReleaseVersion -RunNumber $env:GITHUB_RUN_NUMBER
+          "version=$version" >> $env:GITHUB_OUTPUT
+          "VERSION=$version" >> $env:GITHUB_ENV
+      - run: npm.cmd ci
+      - run: npm.cmd run typecheck
+      - name: Build Vue and locked Tauri application
+        run: ./scripts/build.ps1 -Version $env:VERSION
+      - name: Package NSIS and compare extracted EXE
+        run: ./scripts/build-installer.ps1 -Version $env:VERSION
+      - name: Ensure WebView2 is available on the hosted runner
+        run: |
+          $client = 'Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}'
+          $paths = "HKLM:\SOFTWARE\WOW6432Node\$client", "HKLM:\SOFTWARE\$client", "HKCU:\SOFTWARE\$client"
+          $installed = Get-ItemPropertyValue -Path $paths -Name pv -ErrorAction SilentlyContinue |
+            Where-Object { $_ -and $_ -ne '0.0.0.0' }
+          if (!$installed) {
+            $bootstrap = Join-Path $env:RUNNER_TEMP 'MicrosoftEdgeWebview2Setup.exe'
+            Invoke-WebRequest 'https://go.microsoft.com/fwlink/p/?LinkId=2124703' -OutFile $bootstrap
+            $signature = Get-AuthenticodeSignature -FilePath $bootstrap
+            if ($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Subject -notmatch '(^|, )CN=Microsoft Corporation(,|$)') {
+              throw 'Invalid Microsoft WebView2 bootstrapper signature.'
+            }
+            $process = Start-Process $bootstrap -ArgumentList '/silent', '/install' -WindowStyle Hidden -Wait -PassThru
+            if ($process.ExitCode) { throw "WebView2 install failed ($($process.ExitCode))" }
+          }
+      - name: Check Windows startup without installation or settings changes
+        run: ./scripts/smoke.ps1 -Version $env:VERSION
+      - name: Record verified binary hashes
+        id: hashes
+        run: |
+          $dir = "dist-native/$env:VERSION"
+          "portable=$((Get-FileHash "$dir/TimezoneSwitch.exe").Hash)" >> $env:GITHUB_OUTPUT
+          "setup=$((Get-FileHash "$dir/TimezoneSwitch-$env:VERSION-Setup.exe").Hash)" >> $env:GITHUB_OUTPUT
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: github.event_name == 'push'
+        id: upload
+        with:
+          name: windows-${{ github.run_id }}-${{ github.run_attempt }}
+          if-no-files-found: error
+          path: |
+            dist-native/${{ steps.version.outputs.version }}/TimezoneSwitch.exe
+            dist-native/${{ steps.version.outputs.version }}/TimezoneSwitch-${{ steps.version.outputs.version }}-Setup.exe

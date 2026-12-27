@@ -1,0 +1,477 @@
+{
+  "524901": [
+    "Moscow",
+    "Москва",
+    "Russian Standard Time"
+  ],
+  "498817": [
+    "Saint Petersburg",
+    "Санкт-Петербург",
+    "Russian Standard Time"
+  ],
+  "1496747": [
+    "Novosibirsk",
+    "Новосибирск",
+    "N. Central Asia Standard Time"
+  ],
+  "2643743": [
+    "London",
+    "Лондон",
+    "GMT Standard Time"
+  ],
+  "5128581": [
+    "New York",
+    "Нью-Йорк",
+    "Eastern Standard Time"
+  ],
+  "1273294": [
+    "Delhi",
+    "Дели",
+    "India Standard Time"
+  ],
+  "1283240": [
+    "Kathmandu",
+    "Катманду",
+    "Nepal Standard Time"
+  ],
+  "2950159": [
+    "Berlin",
+    "Берлин",
+    "W. Europe Standard Time"
+  ],
+  "2988507": [
+    "Paris",
+    "Париж",
+    "Romance Standard Time"
+  ],
+  "292223": [
+    "Dubai",
+    "Дубай",
+    "Arabian Standard Time"
+  ],
+  "1850147": [
+    "Tokyo",
+    "Токио",
+    "Tokyo Standard Time"
+  ],
+  "5368361": [
+    "Los Angeles",
+    "Лос-Анджелес",
+    "Pacific Standard Time"
+  ],
+  "1486209": [
+    "Yekaterinburg",
+    "Екатеринбург",
+    "Ekaterinburg Standard Time"
+  ],
+  "551487": [
+    "Kazan",
+    "Казань",
+    "Russian Standard Time"
+  ],
+  "499099": [
+    "Samara",
+    "Самара",
+    "Russia Time Zone 3"
+  ],
+  "554234": [
+    "Kaliningrad",
+    "Калининград",
+    "Kaliningrad Standard Time"
+  ],
+  "479561": [
+    "Ufa",
+    "Уфа",
+    "Ekaterinburg Standard Time"
+  ],
+  "511196": [
+    "Perm",
+    "Пермь",
+    "Ekaterinburg Standard Time"
+  ],
+  "1508291": [
+    "Chelyabinsk",
+    "Челябинск",
+    "Ekaterinburg Standard Time"
+  ],
+  "1488754": [
+    "Tyumen",
+    "Тюмень",
+    "Ekaterinburg Standard Time"
+  ],
+  "1496153": [
+    "Omsk",
+    "Омск",
+    "Omsk Standard Time"
+  ],
+  "1510853": [
+    "Barnaul",
+    "Барнаул",
+    "Altai Standard Time"
+  ],
+  "1489425": [
+    "Tomsk",
+    "Томск",
+    "Tomsk Standard Time"
+  ],
+  "1502026": [
+    "Krasnoyarsk",
+    "Красноярск",
+    "North Asia Standard Time"
+  ],
+  "2023469": [
+    "Irkutsk",
+    "Иркутск",
+    "North Asia East Standard Time"
+  ],
+  "2013159": [
+    "Yakutsk",
+    "Якутск",
+    "Yakutsk Standard Time"
+  ],
+  "2013348": [
+    "Vladivostok",
+    "Владивосток",
+    "Vladivostok Standard Time"
+  ],
+  "2022890": [
+    "Khabarovsk",
+    "Хабаровск",
+    "Vladivostok Standard Time"
+  ],
+  "2123628": [
+    "Magadan",
+    "Магадан",
+    "Magadan Standard Time"
+  ],
+  "2122104": [
+    "Petropavlovsk-Kamchatsky",
+    "Петропавловск-Камчатский",
+    "Russia Time Zone 11"
+  ],
+  "491422": [
+    "Sochi",
+    "Сочи",
+    "Russian Standard Time"
+  ],
+  "542420": [
+    "Krasnodar",
+    "Краснодар",
+    "Russian Standard Time"
+  ],
+  "520555": [
+    "Nizhny Novgorod",
+    "Нижний Новгород",
+    "Russian Standard Time"
+  ],
+  "501175": [
+    "Rostov-on-Don",
+    "Ростов-на-Дону",
+    "Russian Standard Time"
+  ],
+  "625144": [
+    "Minsk",
+    "Минск",
+    "Belarus Standard Time"
+  ],
+  "703448": [
+    "Kyiv",
+    "Киев",
+    "FLE Standard Time"
+  ],
+  "611717": [
+    "Tbilisi",
+    "Тбилиси",
+    "Georgian Standard Time"
+  ],
+  "616052": [
+    "Yerevan",
+    "Ереван",
+    "Caucasus Standard Time"
+  ],
+  "587084": [
+    "Baku",
+    "Баку",
+    "Azerbaijan Standard Time"
+  ],
+  "1526273": [
+    "Astana",
+    "Астана",
+    "Qyzylorda Standard Time"
+  ],
+  "1526384": [
+    "Almaty",
+    "Алматы",
+    "Qyzylorda Standard Time"
+  ],
+  "1512569": [
+    "Tashkent",
+    "Ташкент",
+    "West Asia Standard Time"
+  ],
+  "1528675": [
+    "Bishkek",
+    "Бишкек",
+    "Central Asia Standard Time"
+  ],
+  "745044": [
+    "Istanbul",
+    "Стамбул",
+    "Turkey Standard Time"
+  ],
+  "3117735": [
+    "Madrid",
+    "Мадрид",
+    "Romance Standard Time"
+  ],
+  "3128760": [
+    "Barcelona",
+    "Барселона",
+    "Romance Standard Time"
+  ],
+  "3169070": [
+    "Rome",
+    "Рим",
+    "W. Europe Standard Time"
+  ],
+  "2761369": [
+    "Vienna",
+    "Вена",
+    "W. Europe Standard Time"
+  ],
+  "2759794": [
+    "Amsterdam",
+    "Амстердам",
+    "W. Europe Standard Time"
+  ],
+  "2673730": [
+    "Stockholm",
+    "Стокгольм",
+    "W. Europe Standard Time"
+  ],
+  "3067696": [
+    "Prague",
+    "Прага",
+    "Central Europe Standard Time"
+  ],
+  "756135": [
+    "Warsaw",
+    "Варшава",
+    "Central European Standard Time"
+  ],
+  "2267057": [
+    "Lisbon",
+    "Лиссабон",
+    "GMT Standard Time"
+  ],
+  "2964574": [
+    "Dublin",
+    "Дублин",
+    "GMT Standard Time"
+  ],
+  "658225": [
+    "Helsinki",
+    "Хельсинки",
+    "FLE Standard Time"
+  ],
+  "264371": [
+    "Athens",
+    "Афины",
+    "GTB Standard Time"
+  ],
+  "3413829": [
+    "Reykjavik",
+    "Рейкьявик",
+    "Greenwich Standard Time"
+  ],
+  "2306104": [
+    "Accra",
+    "Аккра",
+    "Greenwich Standard Time"
+  ],
+  "360630": [
+    "Cairo",
+    "Каир",
+    "Egypt Standard Time"
+  ],
+  "993800": [
+    "Johannesburg",
+    "Йоханнесбург",
+    "South Africa Standard Time"
+  ],
+  "184745": [
+    "Nairobi",
+    "Найроби",
+    "E. Africa Standard Time"
+  ],
+  "293397": [
+    "Tel Aviv",
+    "Тель-Авив",
+    "Israel Standard Time"
+  ],
+  "108410": [
+    "Riyadh",
+    "Эр-Рияд",
+    "Arab Standard Time"
+  ],
+  "112931": [
+    "Tehran",
+    "Тегеран",
+    "Iran Standard Time"
+  ],
+  "1174872": [
+    "Karachi",
+    "Карачи",
+    "Pakistan Standard Time"
+  ],
+  "1275339": [
+    "Mumbai",
+    "Мумбаи",
+    "India Standard Time"
+  ],
+  "1609350": [
+    "Bangkok",
+    "Бангкок",
+    "SE Asia Standard Time"
+  ],
+  "1151254": [
+    "Phuket",
+    "Пхукет",
+    "SE Asia Standard Time"
+  ],
+  "1581130": [
+    "Hanoi",
+    "Ханой",
+    "SE Asia Standard Time"
+  ],
+  "1642911": [
+    "Jakarta",
+    "Джакарта",
+    "SE Asia Standard Time"
+  ],
+  "1880252": [
+    "Singapore",
+    "Сингапур",
+    "Singapore Standard Time"
+  ],
+  "1816670": [
+    "Beijing",
+    "Пекин",
+    "China Standard Time"
+  ],
+  "1796236": [
+    "Shanghai",
+    "Шанхай",
+    "China Standard Time"
+  ],
+  "1819729": [
+    "Hong Kong",
+    "Гонконг",
+    "China Standard Time"
+  ],
+  "1835848": [
+    "Seoul",
+    "Сеул",
+    "Korea Standard Time"
+  ],
+  "2147714": [
+    "Sydney",
+    "Сидней",
+    "AUS Eastern Standard Time"
+  ],
+  "2158177": [
+    "Melbourne",
+    "Мельбурн",
+    "AUS Eastern Standard Time"
+  ],
+  "2078025": [
+    "Adelaide",
+    "Аделаида",
+    "Cen. Australia Standard Time"
+  ],
+  "2193733": [
+    "Auckland",
+    "Окленд",
+    "New Zealand Standard Time"
+  ],
+  "6167865": [
+    "Toronto",
+    "Торонто",
+    "Eastern Standard Time"
+  ],
+  "4164138": [
+    "Miami",
+    "Майами",
+    "Eastern Standard Time"
+  ],
+  "4140963": [
+    "Washington",
+    "Вашингтон",
+    "Eastern Standard Time"
+  ],
+  "4887398": [
+    "Chicago",
+    "Чикаго",
+    "Central Standard Time"
+  ],
+  "5419384": [
+    "Denver",
+    "Денвер",
+    "Mountain Standard Time"
+  ],
+  "5308655": [
+    "Phoenix",
+    "Финикс",
+    "US Mountain Standard Time"
+  ],
+  "5391959": [
+    "San Francisco",
+    "Сан-Франциско",
+    "Pacific Standard Time"
+  ],
+  "5809844": [
+    "Seattle",
+    "Сиэтл",
+    "Pacific Standard Time"
+  ],
+  "6173331": [
+    "Vancouver",
+    "Ванкувер",
+    "Pacific Standard Time"
+  ],
+  "5879400": [
+    "Anchorage",
+    "Анкоридж",
+    "Alaskan Standard Time"
+  ],
+  "5856195": [
+    "Honolulu",
+    "Гонолулу",
+    "Hawaiian Standard Time"
+  ],
+  "3530597": [
+    "Mexico City",
+    "Мехико",
+    "Central Standard Time (Mexico)"
+  ],
+  "3435910": [
+    "Buenos Aires",
+    "Буэнос-Айрес",
+    "Argentina Standard Time"
+  ],
+  "3448439": [
+    "Sao Paulo",
+    "Сан-Паулу",
+    "E. South America Standard Time"
+  ],
+  "3451190": [
+    "Rio de Janeiro",
+    "Рио-де-Жанейро",
+    "E. South America Standard Time"
+  ],
+  "3936456": [
+    "Lima",
+    "Лима",
+    "SA Pacific Standard Time"
+  ]
+}

@@ -1,0 +1,36 @@
+node_modules/
+dist/
+dist-native/
+src-tauri/target/
+src-tauri/gen/
+src-tauri/runtime/
+
+# Local tooling, project planning and editor state
+/.codex/
+/.agents/
+/.mps-runs/
+/AGENTS.md
+/docs/
+.idea/
+*.iml
+.vscode/
+.vs/
+.DS_Store
+Thumbs.db
+*.user
+
+# Local packaging tools, logs, caches and credentials
+/.build/
+*.log
+*.tmp
+*.local
+.env
+.env.*
+!.env.example
+*.key
+*.pfx
+*.pem
+*.p12
+.npmrc
+__pycache__/
+*.pyc

@@ -1,0 +1,15 @@
+{
+  "source": 70285,
+  "imported": 70285,
+  "skipped": {},
+  "russian": 33734,
+  "compressed_bytes": 2612338,
+  "legacy": 95,
+  "sha256": {
+    "cities5000.zip": "de75694f7e3e50bb7172cb66edec338d2c5f734bd1b99d19d7c149acf0a7711d",
+    "alternateNamesV2.zip": "50e06979f8cde5f7ebba89c6a69dce9a0b7ef0ffa350f1d07a99e7a6b3dc831c",
+    "countryInfo.txt": "79f8f59ea01cbb40438bf1856dd6c2ff201f03f8fc72d0530b2646aaf603ef04",
+    "windowsZones.xml": "5f902f94106a396cb7774f0b0e1ca4dfecb686494045350c0b4935d378e3913b",
+    "timezone.xml": "1f63924aba623465ad487bc3452bdc269f01fa787477610f8f526e9ad25efcae"
+  }
+}

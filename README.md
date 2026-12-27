@@ -1,0 +1,53 @@
+# Timezone Switch
+
+[English](README.md) · [Русский](README.ru.md) · [Deutsch](README.de.md)
+
+Timezone Switch is a Windows x64 tray application for changing the system time zone by city. It includes an offline city catalog, favorites, recent choices and a configurable shortcut. The interface supports English and Russian.
+
+## Install and run
+
+Download a release from [GitHub Releases](https://github.com/IvanDuvanOFF/timezone-switch/releases). Both builds require the [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/).
+
+- Run `TimezoneSwitch-<version>-Setup.exe` to install for the current user in `%LOCALAPPDATA%\Programs\Timezone Switch`. The installer offers to open the WebView2 page if the runtime is missing. Close the app before installing or uninstalling it.
+- Run `TimezoneSwitch.exe` directly for the portable build. It needs no installer, but stores preferences in the user's application configuration directory and caches a WebView2 loader under `%LOCALAPPDATA%\local.timezone.switcher`. Optional autostart changes Windows startup settings.
+
+To remove the installed build, use Windows installed apps or its uninstaller. Preferences are retained. For the portable build, exit the app and delete the EXE. Disable optional autostart in settings first if enabled. Both executables are unsigned.
+
+## Use
+
+Left-click the tray icon or press `Alt+Shift+T` to open the switcher. Type a city such as `Vilnius`, or enter `+2` or `+05:30` to list cities with that offset right now. Select a city with a click or use the arrow keys and `Enter`. Windows immediately switches to that city’s time zone, including its daylight saving rules. Press `Esc` to dismiss the panel. Use the tray menu for favorites, settings and exit. Settings include language, theme, notifications, autostart and shortcut. Windows permissions or automatic time-zone management can prevent or override a change.
+
+## Build from source
+
+On Windows x64, install Git, Node.js 24, Rust via rustup, PowerShell 7, MSYS2 and WebView2 Runtime. Internet access is needed for dependencies and packaging tools. Ensure `tar.exe` is on PATH. The included catalog does not require Python or a data download for a build.
+
+In the MSYS2 UCRT64 shell, install the compiler and binary tools.
+
+```bash
+pacman -S --needed mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-binutils
+```
+
+Open PowerShell 7, add MSYS2's `ucrt64\bin` and Cargo's `bin` to PATH, then run the following from a clean checkout of the [repository](https://github.com/IvanDuvanOFF/timezone-switch). Adjust the MSYS2 path if installed elsewhere.
+
+```powershell
+git clone https://github.com/IvanDuvanOFF/timezone-switch.git
+cd timezone-switch
+$env:PATH = "C:\msys64\ucrt64\bin;$env:USERPROFILE\.cargo\bin;$env:PATH"
+rustup toolchain install stable-x86_64-pc-windows-gnu --profile minimal
+npm.cmd ci
+./scripts/build.ps1
+./scripts/build-installer.ps1
+./scripts/smoke.ps1
+```
+
+The portable build is `dist-native/<version>/TimezoneSwitch.exe` and the installer is `dist-native/<version>/TimezoneSwitch-<version>-Setup.exe`. The scripts default to the version in `package.json`. Pass the same `-Version 0.1.42` to all three scripts to use another version. The installer script downloads verified packaging tools and checks its embedded EXE against the portable build. The smoke check does not install the application.
+
+## CI and releases
+
+[`ci.yaml`](.github/workflows/ci.yaml) builds and checks Windows x64 on pull requests targeting `master` and can be called by another workflow. [`cd.yaml`](.github/workflows/cd.yaml) calls CI once on a push to `master` and publishes the verified executables for that commit after a successful build. Only the release job has write permission.
+
+The tag is `vMAJOR.MINOR.PATCH`, with the base patch from `package.json` plus the CD run number. Failed runs can leave gaps and reruns retain their number. Live GitHub Actions and release publication have not yet been verified.
+
+## Data and licenses
+
+The bundled catalog uses [GeoNames](https://www.geonames.org/) data and [Unicode CLDR](https://github.com/unicode-org/cldr) time-zone mappings. Source hashes are recorded in [import.json](src-tauri/catalog/import.json). GeoNames data is available under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The [Unicode license](src/Unicode-LICENSE.txt) is included. This repository does not currently state a license for the application itself.
