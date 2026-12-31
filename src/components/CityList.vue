@@ -130,7 +130,7 @@ function title(i: number) {
     >
       <button
         class="p-2"
-        :disabled="page === 0"
+        :disabled="pending || page === 0"
         @click="$emit('pageChange', page - 1)"
       >
         ← {{ ru ? "Назад" : "Previous" }}
@@ -138,7 +138,7 @@ function title(i: number) {
       <span>{{ page + 1 }} / {{ Math.ceil(total / 50) }}</span>
       <button
         class="p-2"
-        :disabled="(page + 1) * 50 >= total"
+        :disabled="pending || (page + 1) * 50 >= total"
         @click="$emit('pageChange', page + 1)"
       >
         {{ ru ? "Далее" : "Next" }} →

@@ -19,10 +19,11 @@ function focus() {
       :aria-label="ru ? 'Поиск города' : 'Search cities'"
       :placeholder="ru ? 'Город или UTC, например +3' : 'City or UTC, e.g. +3'"
       :model-value
-      @update:model-value="$emit('update:modelValue', String($event))"
+      @update:model-value="!pending && $emit('update:modelValue', String($event))"
     />
     <button
       v-if="modelValue"
+      :disabled="pending"
       :aria-label="ru ? 'Очистить' : 'Clear'"
       class="absolute right-2 p-1 muted"
       @click.prevent="

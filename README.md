@@ -23,6 +23,8 @@ By default, choosing a city also synchronizes the current user's Windows country
 
 If the time zone succeeds but the region cannot be changed or verified, the app reports the partial result and keeps the selected zone. Select the city again to retry. Some regions may be unsupported by Windows. If the zone change fails, the region is not changed.
 
+A successful city selection from the tray keeps the hidden panel hidden and does not take focus. An error or partial success opens the panel with feedback and an explicit retry action. The app does not silently repeat the change.
+
 ## Build from source
 
 On Windows x64, install Git, Node.js 24, Rust via rustup, PowerShell 7, MSYS2 and WebView2 Runtime. Internet access is needed for dependencies and packaging tools. Ensure `tar.exe` is on PATH. The included catalog does not require Python or a data download for a build.
@@ -48,11 +50,13 @@ npm.cmd ci
 
 The portable build is `dist-native/<version>/TimezoneSwitch.exe` and the installer is `dist-native/<version>/TimezoneSwitch-<version>-Setup.exe`. The scripts default to the version in `package.json`. Pass the same `-Version 0.1.42` to all three scripts to use another version. The installer script downloads verified packaging tools and checks its embedded EXE against the portable build. The smoke check does not install the application.
 
+For local checks after dependency preparation, run `npm.cmd run typecheck`, `./node_modules/.bin/vue-tsc.cmd --noEmit -p tsconfig.test.json`, `npm.cmd run test:unit`, `cargo fetch --locked --manifest-path src-tauri/Cargo.toml --target x86_64-pc-windows-gnu`, `./tests/scripts/run-rust-tests.ps1` and `./tests/scripts/run-contracts.ps1` in PowerShell 7 from the repository root. The Rust wrapper uses the GNU toolchain and offline dependencies. The contract checks require the verified tool cache prepared by the build and installer scripts.
+
 ## CI and releases
 
 [`ci.yaml`](.github/workflows/ci.yaml) builds and checks Windows x64 on pull requests targeting `master` and can be called by another workflow. [`cd.yaml`](.github/workflows/cd.yaml) calls CI once on a push to `master` and publishes the verified executables for that commit after a successful build. Only the release job has write permission.
 
-The tag is `vMAJOR.MINOR.PATCH`, with the base patch from `package.json` plus the CD run number. Failed runs can leave gaps and reruns retain their number. Live GitHub Actions and release publication have not yet been verified.
+The exact release version is `1.0.0` in `package.json`. The npm lock, Cargo manifest and lock, and Tauri configuration must stay synchronized. Before a new release, manually bump all six application version fields. A push to `master` uses that exact version for tag `vMAJOR.MINOR.PATCH`. The run number does not change it. An existing tag pointing elsewhere or conflicting release provenance stops publication. A matching draft retry checks existing asset digests and uploads only missing assets. A matching published retry checks asset names without replacing them. Live GitHub Actions and publication have not yet been verified.
 
 ## Data and licenses
 

@@ -23,6 +23,8 @@ Standardmäßig synchronisiert die Stadtauswahl auch das Windows-Land oder die R
 
 Wenn die Zeitzone übernommen wurde, die Region aber nicht geändert oder überprüft werden kann, meldet die Anwendung das Teilergebnis und behält die gewählte Zeitzone bei. Wählen Sie die Stadt erneut, um es zu versuchen. Einige Regionen werden möglicherweise von Windows nicht unterstützt. Schlägt die Zeitzonenänderung fehl, bleibt die Region unverändert.
 
+Bei erfolgreicher Stadtauswahl über das Infobereichsmenü bleibt das verborgene Fenster verborgen und nimmt keinen Fokus. Bei einem Fehler oder Teilerfolg öffnet es sich mit einer Meldung und einer ausdrücklichen Wiederholungsmöglichkeit. Die Anwendung wiederholt die Änderung nicht automatisch.
+
 ## Aus dem Quellcode erstellen
 
 Installieren Sie unter Windows x64 Git, Node.js 24, Rust über rustup, PowerShell 7, MSYS2 und die WebView2 Runtime. Für Abhängigkeiten und Paketwerkzeuge ist Internetzugang erforderlich. Stellen Sie sicher, dass `tar.exe` im PATH liegt. Der enthaltene Katalog benötigt beim Build weder Python noch einen Datendownload.
@@ -48,11 +50,13 @@ npm.cmd ci
 
 Die portable Datei liegt unter `dist-native/<version>/TimezoneSwitch.exe`, das Setup unter `dist-native/<version>/TimezoneSwitch-<version>-Setup.exe`. Standardmäßig verwenden die Skripte die Version aus `package.json`. Für eine andere Version übergeben Sie allen drei Skripten denselben Parameter `-Version 0.1.42`. Das Setup-Skript lädt überprüfte Paketwerkzeuge und vergleicht die enthaltene EXE mit dem portablen Build. Der Smoke-Test installiert die Anwendung nicht.
 
+Für lokale Prüfungen führen Sie nach Vorbereitung der Abhängigkeiten in PowerShell 7 im Repository-Stamm `npm.cmd run typecheck`, `./node_modules/.bin/vue-tsc.cmd --noEmit -p tsconfig.test.json`, `npm.cmd run test:unit`, `cargo fetch --locked --manifest-path src-tauri/Cargo.toml --target x86_64-pc-windows-gnu`, `./tests/scripts/run-rust-tests.ps1` und `./tests/scripts/run-contracts.ps1` aus. Der Rust-Wrapper verwendet die GNU-Toolchain und Offline-Abhängigkeiten. Die Vertragsprüfungen benötigen den durch Build- und Setup-Skripte vorbereiteten verifizierten Werkzeugcache.
+
 ## CI und Releases
 
 [`ci.yaml`](.github/workflows/ci.yaml) erstellt und prüft Windows x64 für Pull Requests gegen `master` und kann von einem anderen Workflow aufgerufen werden. [`cd.yaml`](.github/workflows/cd.yaml) ruft CI bei einem Push auf `master` einmal auf und veröffentlicht nach erfolgreichem Build die geprüften EXE-Dateien für diesen Commit. Nur der Release-Job hat Schreibrechte.
 
-Der Tag hat die Form `vMAJOR.MINOR.PATCH`. Zur Basis-Patchnummer aus `package.json` wird die CD-Laufnummer addiert. Fehlgeschlagene Läufe können Lücken hinterlassen und Wiederholungen behalten ihre Nummer. GitHub Actions und die Veröffentlichung wurden noch nicht live überprüft.
+Die genaue Release-Version in `package.json` ist `1.0.0`. Npm-Lockdatei, Cargo-Manifest und -Lockdatei sowie Tauri-Konfiguration müssen dieselbe Anwendungsversion tragen. Vor einem neuen Release sind alle sechs Versionsfelder der Anwendung manuell zu erhöhen. Ein Push auf `master` verwendet diese Version für den Tag `vMAJOR.MINOR.PATCH`. Die Laufnummer ändert sie nicht. Ein Tag auf einem anderen Commit oder eine abweichende Release-Herkunft stoppt die Veröffentlichung. Ein erneuter Lauf für einen passenden Entwurf prüft die Hashes vorhandener Dateien und lädt nur fehlende hoch. Bei einem veröffentlichten Release werden die Dateinamen geprüft und Dateien nicht ersetzt. GitHub Actions und die Veröffentlichung wurden noch nicht live überprüft.
 
 ## Daten und Lizenzen
 

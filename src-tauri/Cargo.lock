@@ -3580,7 +3580,7 @@ dependencies = [
 
 [[package]]
 name = "timezone-switch"
-version = "0.1.1"
+version = "1.0.0"
 dependencies = [
  "flate2",
  "serde",

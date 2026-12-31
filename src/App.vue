@@ -22,6 +22,8 @@ const {
   selected,
   pending,
   error,
+  canRetry,
+  retry,
   apply,
   toggle,
   update,
@@ -68,6 +70,9 @@ const {
         @settings="open('settings')"
         @exit="exit"
       />
+      <button v-if="canRetry" class="mx-3 mb-2 text-sm" @click="retry">
+        {{ ru ? "Повторить выбор города" : "Retry city selection" }}
+      </button>
     </template>
   </main>
 </template>
