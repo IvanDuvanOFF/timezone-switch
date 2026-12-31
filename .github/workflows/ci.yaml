@@ -56,13 +56,32 @@ jobs:
         id: version
         run: |
           . ./scripts/version.ps1
-          $version = Get-ReleaseVersion -RunNumber $env:GITHUB_RUN_NUMBER
+          $version = Get-ReleaseVersion
           "version=$version" >> $env:GITHUB_OUTPUT
           "VERSION=$version" >> $env:GITHUB_ENV
       - run: npm.cmd ci
       - run: npm.cmd run typecheck
+      - name: Check test TypeScript contracts
+        id: test-types
+        run: ./node_modules/.bin/vue-tsc.cmd --noEmit -p tsconfig.test.json
+      - name: Run complete nonempty Vue unit suite
+        id: vue-tests
+        run: npm.cmd run test:unit
+      - name: Prepare locked GNU dependencies before offline tests
+        id: test-dependencies
+        env:
+          RUSTUP_TOOLCHAIN: stable-x86_64-pc-windows-gnu
+        run: |
+          cargo fetch --locked --manifest-path src-tauri/Cargo.toml --target x86_64-pc-windows-gnu
+          if ($LASTEXITCODE) { throw 'Locked Rust dependency preparation failed' }
       - name: Build Vue and locked Tauri application
         run: ./scripts/build.ps1 -Version $env:VERSION
+      - name: Run complete nonempty Rust regression suite
+        id: rust-tests
+        env:
+          RUSTUP_TOOLCHAIN: stable-x86_64-pc-windows-gnu
+          CARGO_NET_OFFLINE: 'true'
+        run: ./tests/scripts/run-rust-tests.ps1
       - name: Package NSIS and compare extracted EXE
         run: ./scripts/build-installer.ps1 -Version $env:VERSION
       - name: Ensure WebView2 is available on the hosted runner
@@ -83,6 +102,9 @@ jobs:
           }
       - name: Check Windows startup without installation or settings changes
         run: ./scripts/smoke.ps1 -Version $env:VERSION
+      - name: Run script and workflow contracts using verified tool cache
+        id: contracts
+        run: ./tests/scripts/run-contracts.ps1
       - name: Record verified binary hashes
         id: hashes
         run: |

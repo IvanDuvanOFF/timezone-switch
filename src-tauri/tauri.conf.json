@@ -1,7 +1,7 @@
 {
   "productName": "Timezone Switch",
   "identifier": "local.timezone.switcher",
-  "version": "0.1.1",
+  "version": "1.0.0",
   "build": {
     "beforeBuildCommand": "npm run build",
     "frontendDist": "../dist",

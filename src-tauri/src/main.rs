@@ -2,13 +2,13 @@
 #[cfg(target_env = "gnu")]
 mod loader;
 mod menu;
+mod orchestration;
 mod position;
 mod preferences;
 mod region;
 mod state;
 mod zones;
 use state::Store;
-use std::sync::atomic::Ordering::SeqCst;
 use tauri::{AppHandle, Manager, WindowEvent};
 use tauri_plugin_global_shortcut::ShortcutState;
 use tauri_plugin_notification::NotificationExt;
@@ -37,35 +37,43 @@ fn exit(app: AppHandle) {
     app.exit(0)
 }
 #[tauri::command]
-async fn apply_city(app: AppHandle, id: String) -> Result<(), &'static str> {
+async fn apply_city(app: AppHandle, id: String, token: u32) -> Result<(), &'static str> {
     if smoke() {
         return Err("write");
     }
     let store = app.state::<Store>();
-    if store.pending.swap(true, SeqCst) {
-        return Err("busy");
-    }
+    store
+        .panel
+        .lock()
+        .map_err(|_| "read")?
+        .begin_apply(&store.pending, token)?;
     let handle = app.clone();
     let outcome = tauri::async_runtime::spawn_blocking(move || {
         let store = handle.state::<Store>();
-        let sync = store.data.lock().map_err(|_| "save")?.prefs.sync_region;
-        let applied = region::apply(store.os.as_ref(), store.region.as_ref(), &id, sync)?;
-        let mut data = store.data.lock().map_err(|_| "save")?;
-        data.remember(id);
-        let saved = store.save(&data);
-        applied.region?;
-        saved?;
-        Ok::<_, &'static str>((applied.city, data.prefs.clone()))
+        orchestration::apply(
+            &store.data,
+            store.os.as_ref(),
+            store.region.as_ref(),
+            id,
+            |data| store.save(data),
+        )
     })
     .await
     .unwrap_or(Err("write"));
-    menu::refresh(&app);
-    store.pending.store(false, SeqCst);
-    let (city, prefs) = outcome?;
-    menu::hide(app.clone());
-    if prefs.notifications {
+    orchestration::complete(&store.pending, outcome, &NativeApply(&app, Some(token)))
+}
+struct NativeApply<'a>(&'a AppHandle, Option<u32>);
+impl orchestration::ApplyEffects for NativeApply<'_> {
+    fn refresh(&self) {
+        menu::refresh(self.0);
+    }
+    fn hide(&self) {
+        menu::hide_request(self.0, self.1);
+    }
+    fn notify(&self, city: zones::City, prefs: &preferences::Prefs) {
         let ru = prefs.language == "ru";
-        let _ = app
+        let _ = self
+            .0
             .notification()
             .builder()
             .title(if ru {
@@ -76,7 +84,6 @@ async fn apply_city(app: AppHandle, id: String) -> Result<(), &'static str> {
             .body(if ru { city.ru } else { city.en })
             .show();
     }
-    Ok(())
 }
 fn main() {
     #[cfg(target_env = "gnu")]
@@ -104,17 +111,7 @@ fn main() {
         })
         .on_window_event(|w, event| {
             if matches!(event, WindowEvent::Focused(false)) {
-                let app = w.app_handle().clone();
-                tauri::async_runtime::spawn_blocking(move || {
-                    std::thread::sleep(std::time::Duration::from_millis(200));
-                    if !app.state::<Store>().pending.load(SeqCst)
-                        && app
-                            .get_webview_window("main")
-                            .is_some_and(|w| !w.is_focused().unwrap_or(true))
-                    {
-                        menu::hide(app)
-                    }
-                });
+                menu::dismiss_unfocused(w.app_handle());
             }
         })
         .invoke_handler(tauri::generate_handler![
@@ -123,6 +120,7 @@ fn main() {
             exit,
             menu::ready,
             menu::hide,
+            menu::present,
             state::load,
             state::favorite,
             state::preferences

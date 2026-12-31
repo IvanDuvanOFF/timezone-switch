@@ -1,7 +1,6 @@
 use crate::preferences::{Data, Prefs};
-use crate::{menu, zones};
+use crate::{menu, orchestration::Panel, zones};
 use std::{
-    fs,
     path::PathBuf,
     sync::{atomic::AtomicBool, Mutex},
 };
@@ -14,8 +13,7 @@ pub struct Store {
     pub os: Box<dyn zones::SystemZone>,
     pub region: Box<dyn crate::region::UserRegion>,
     pub pending: AtomicBool,
-    pub page: Mutex<Option<(String, Option<crate::position::Point>)>>,
-    pub ready: AtomicBool,
+    pub panel: Mutex<Panel>,
     path: PathBuf,
 }
 impl Store {
@@ -25,10 +23,7 @@ impl Store {
         } else {
             app.path().app_config_dir()?.join("preferences.json")
         };
-        let mut data: Data = fs::read(&path)
-            .ok()
-            .and_then(|b| serde_json::from_slice(&b).ok())
-            .unwrap_or_default();
+        let mut data = crate::orchestration::load_path(&path);
         data.prefs.autostart = app.autolaunch().is_enabled().unwrap_or(false);
         if !crate::smoke()
             && app
@@ -43,8 +38,7 @@ impl Store {
             os: Box::new(zones::Windows),
             region: Box::new(crate::region::WindowsRegion),
             pending: false.into(),
-            page: Mutex::new(None),
-            ready: false.into(),
+            panel: Mutex::new(Panel::default()),
             path,
         })
     }
@@ -52,32 +46,30 @@ impl Store {
         if crate::smoke() {
             return Err("save");
         }
-        let tmp = self.path.with_extension("tmp");
-        fs::create_dir_all(self.path.parent().unwrap())
-            .and_then(|_| fs::write(&tmp, serde_json::to_vec(data)?))
-            .and_then(|_| fs::rename(tmp, &self.path))
-            .map_err(|_| "save")
+        crate::orchestration::save_path(&self.path, data)
     }
 }
 #[tauri::command]
-pub fn load(store: State<'_, Store>) -> Result<Data, &'static str> {
+pub fn load(store: State<'_, Store>, city_token: Option<u32>) -> Result<Data, &'static str> {
+    if let Some(token) = city_token {
+        store
+            .panel
+            .lock()
+            .map_err(|_| "read")?
+            .accept_city(&store.pending, token)?;
+    }
     Ok(store.data.lock().map_err(|_| "save")?.clone())
 }
 #[tauri::command]
 pub fn favorite(app: AppHandle, store: State<'_, Store>, id: String) -> Result<Data, &'static str> {
-    zones::city(&id)?;
-    let mut guard = store.data.lock().map_err(|_| "save")?;
-    let mut data = guard.clone();
-    if data.favorites.contains(&id) {
-        data.favorites.retain(|v| v != &id)
-    } else {
-        data.favorites.push(id)
-    }
-    store.save(&data)?;
-    *guard = data.clone();
-    drop(guard);
-    menu::update(&app, &data);
-    Ok(data)
+    crate::orchestration::favorite(
+        &store.data,
+        id,
+        &NativeSettings {
+            app: &app,
+            store: &store,
+        },
+    )
 }
 fn startup(app: &AppHandle, on: bool) -> Result<(), &'static str> {
     let manager = app.autolaunch();
@@ -97,51 +89,37 @@ pub fn preferences(
     if crate::smoke() {
         return Err("save");
     }
-    if !matches!(prefs.language.as_str(), "ru" | "en")
-        || !matches!(prefs.theme.as_str(), "light" | "dark" | "system")
-    {
-        return Err("save");
+    crate::orchestration::preferences(
+        &store.data,
+        prefs,
+        &NativeSettings {
+            app: &app,
+            store: &store,
+        },
+    )
+}
+
+struct NativeSettings<'a> {
+    app: &'a AppHandle,
+    store: &'a Store,
+}
+impl crate::orchestration::SettingsEffects for NativeSettings<'_> {
+    fn save(&self, data: &Data) -> Result<(), &'static str> {
+        self.store.save(data)
     }
-    let mut guard = store.data.lock().map_err(|_| "save")?;
-    let mut data = guard.clone();
-    let old = &guard.prefs;
-    let hotkey = old.shortcut != prefs.shortcut;
-    if hotkey {
-        if !prefs.shortcut.contains('+') || prefs.shortcut.len() > 64 {
-            return Err("shortcut");
-        }
-        app.global_shortcut()
-            .register(prefs.shortcut.as_str())
-            .map_err(|_| "shortcut")?;
-        data.warning.clear();
+    fn register(&self, shortcut: &str) -> Result<(), &'static str> {
+        self.app
+            .global_shortcut()
+            .register(shortcut)
+            .map_err(|_| "shortcut")
     }
-    let auto = old.autostart != prefs.autostart;
-    data.prefs = prefs;
-    let outcome = (|| {
-        if auto {
-            startup(&app, data.prefs.autostart)?
-        }
-        if let Err(e) = store.save(&data) {
-            if auto {
-                let _ = startup(&app, old.autostart);
-            }
-            return Err(e);
-        }
-        Ok(())
-    })();
-    if let Err(e) = outcome {
-        if hotkey {
-            let _ = app
-                .global_shortcut()
-                .unregister(data.prefs.shortcut.as_str());
-        }
-        return Err(e);
+    fn unregister(&self, shortcut: &str) {
+        let _ = self.app.global_shortcut().unregister(shortcut);
     }
-    if hotkey && guard.warning.is_empty() {
-        let _ = app.global_shortcut().unregister(old.shortcut.as_str());
+    fn startup(&self, on: bool) -> Result<(), &'static str> {
+        startup(self.app, on)
     }
-    *guard = data.clone();
-    drop(guard);
-    menu::update(&app, &data);
-    Ok(data)
+    fn update(&self, data: &Data) {
+        menu::update(self.app, data);
+    }
 }
